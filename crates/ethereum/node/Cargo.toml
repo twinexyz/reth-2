@@ -53,6 +53,8 @@ revm = { workspace = true, features = ["secp256k1", "blst", "c-kzg"] }
 
 # misc
 eyre.workspace = true
+rayon.workspace = true
+tracing.workspace = true
 
 [dev-dependencies]
 reth-db.workspace = true

@@ -25,12 +25,14 @@ use thiserror::Error;
 use tracing::*;
 
 /// Maximum amount of transactions to read from disk at one time before we flush their senders to
-/// disk. Since each rayon worker will hold at most 100 transactions (`WORKER_CHUNK_SIZE`), we
-/// effectively max limit each batch to 1000 channels in memory.
-const BATCH_SIZE: usize = 100_000;
+/// disk. Since each rayon worker will hold at most 500 transactions (`WORKER_CHUNK_SIZE`), we
+/// effectively max limit each batch to 2000 channels in memory.
+/// Optimized for 2s block times with high transaction throughput.
+const BATCH_SIZE: usize = 500_000;
 
 /// Maximum number of senders to recover per rayon worker job.
-const WORKER_CHUNK_SIZE: usize = 100;
+/// Increased for better parallelization with 2s block times.
+const WORKER_CHUNK_SIZE: usize = 500;
 
 /// Type alias for a sender that transmits the result of sender recovery.
 type RecoveryResultSender = mpsc::Sender<Result<(u64, Address), Box<SenderRecoveryStageError>>>;
@@ -54,7 +56,8 @@ impl SenderRecoveryStage {
 
 impl Default for SenderRecoveryStage {
     fn default() -> Self {
-        Self { commit_threshold: 5_000_000 }
+        // Increased for 2s block times with high TPS
+        Self { commit_threshold: 10_000_000 }
     }
 }
 
